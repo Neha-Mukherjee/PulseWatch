@@ -22,12 +22,18 @@ public class Alert {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY,optional = false)
+    @JoinColumn(nullable = false)
     private MonitoredEndpoint endpoint;
     @Enumerated(EnumType.STRING)
-    private AlertStatus status;
+    @Column(nullable = false)
+    private AlertStatus status = AlertStatus.OPEN;
+    @Column(nullable = false)
     private String message;
+    @Column(nullable = false)
     private int failureCountAtTrigger;
+    @Column(nullable = false)
     private Instant openedAt;
+    @Column
     private Instant resolvedAt;
 }

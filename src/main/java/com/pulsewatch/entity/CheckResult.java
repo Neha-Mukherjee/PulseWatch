@@ -21,12 +21,18 @@ public class CheckResult {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY,optional = false)
+    @JoinColumn(name = "endpoint_id",nullable = false)
     private MonitoredEndpoint endpoint;
+    @Column
     private Integer httpStatus;
+    @Column(nullable = false)
     private Long latencyMs;
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private CheckStatus status;
+    @Column(nullable = false)
     private Instant checkedAt;
+    @Column
     private String errorMessage;
 }
