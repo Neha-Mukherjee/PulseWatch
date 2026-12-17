@@ -5,6 +5,7 @@ import com.pulsewatch.Dto.EndpointResponse;
 import com.pulsewatch.Dto.UpdateEndpointRequest;
 import com.pulsewatch.Service.MonitoredEndpointService;
 import com.pulsewatch.entity.MonitoredEndpoint;
+import com.pulsewatch.exception.EndpointNotFoundException;
 import com.pulsewatch.repository.MonitoredEndpointRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -121,8 +122,9 @@ public class MonitoredEndpointServiceImpl implements MonitoredEndpointService {
 
     private MonitoredEndpoint findEndpoint(Long id) {
         return repository.findByDeletedFalseAndId(id)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new EndpointNotFoundException(
                         "Endpoint not found with ID: " + id));
+
     }
 
     @Override
