@@ -21,6 +21,8 @@ import java.net.http.HttpResponse;
 import java.net.http.HttpTimeoutException;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Service
 @RequiredArgsConstructor
@@ -30,9 +32,30 @@ public class HealthCheckServiceImpl implements HealthCheckService {
     private final CheckResultRepository checkResultRepository;
     private final MonitoredEndpointRepository endpointRepository;
     private final TransactionTemplate transactionTemplate;
-
+    private final Set<Long> runningChecks = ConcurrentHashMap.newKeySet();
     @Override
     public CheckResult performCheck(MonitoredEndpoint endpoint) {
+
+        Long endpointId = endpoint.getId();
+
+        if (!runningChecks.add(endpointId)) {
+            throw new IllegalStateException(
+                    "Health check already running for endpoint: " + endpointId);
+        }
+
+        try {
+            MonitoredEndpoint currentEndpoint = endpointRepository
+                    .findByDeletedFalseAndId(endpointId)
+                    .orElseThrow(() -> new EndpointNotFoundException(
+                            "Endpoint not found with ID: " + endpointId));
+
+            return executeCheck(currentEndpoint);
+
+        } finally {
+            runningChecks.remove(endpointId);
+        }
+    }
+    private CheckResult executeCheck(MonitoredEndpoint endpoint) {
 
         // 1. Validate endpoint state
         if (!endpoint.isActive() || endpoint.isDeleted()) {
