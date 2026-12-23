@@ -1,8 +1,10 @@
 package com.pulsewatch.controller;
 
+import com.pulsewatch.Dto.CheckResultResponse;
 import com.pulsewatch.Dto.CreateEndpointRequest;
 import com.pulsewatch.Dto.EndpointResponse;
 import com.pulsewatch.Dto.UpdateEndpointRequest;
+import com.pulsewatch.Service.HealthCheckService;
 import com.pulsewatch.Service.MonitoredEndpointService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -16,7 +18,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class MonitoredEndpointController {
     private final MonitoredEndpointService service;
-
+    private final HealthCheckService healthCheckService;
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
@@ -72,4 +74,9 @@ public class MonitoredEndpointController {
 
         service.deleteEndpoint(id);
     }
+    @PostMapping("/{id}/check")
+    public CheckResultResponse checkEndpoint(@PathVariable Long id) {
+        return healthCheckService.checkEndpointById(id);
+    }
+
 }
