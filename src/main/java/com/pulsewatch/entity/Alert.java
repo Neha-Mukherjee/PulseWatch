@@ -23,7 +23,7 @@ public class Alert {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     @ManyToOne(fetch = FetchType.LAZY,optional = false)
-    @JoinColumn(nullable = false)
+    @JoinColumn(name = "endpoint_id",nullable = false)
     private MonitoredEndpoint endpoint;
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
